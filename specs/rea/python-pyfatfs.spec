@@ -10,6 +10,7 @@ Source0:        %pypi_source pyfatfs
 BuildArch:      noarch
 BuildRequires:  python3-devel
 BuildRequires:  python3-pytest
+BuildRequires:  python3-pytest-mock
 
 %global _description %{expand:
 PyFatFS provides a FAT filesystem implementation and a PyFilesystem2 adapter.}
