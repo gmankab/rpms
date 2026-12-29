@@ -9,7 +9,7 @@
 
 Name:           ghidra-headless
 Version:        12.2
-Release:        %autorelease
+Release:        %autorelease -b 2
 Summary:        Ghidra analysis engine and headless launcher
 License:        Apache-2.0 AND BSD-3-Clause AND CC-BY-2.5 AND (GPL-2.0-only WITH Classpath-exception-2.0) AND JDOM AND LGPL-2.1-or-later AND LGPL-3.0-or-later AND MIT
 URL:            https://github.com/NationalSecurityAgency/ghidra
@@ -23,7 +23,7 @@ ExclusiveArch:  x86_64 aarch64
 BuildRequires:  bison flex gcc-c++ make zlib-devel
 BuildRequires:  java-25-openjdk-devel junit hamcrest
 BuildRequires:  jna jna-contrib
-BuildRequires:  python3 unzip zip
+BuildRequires:  python3-devel unzip zip
 Requires:       java-25-openjdk-devel
 Requires:       jna jna-contrib
 
@@ -71,7 +71,7 @@ install -Dpm0755 %{cpp}/ghidra_opt Ghidra/Features/Decompiler/os/%{platform}/dec
 install -Dpm0755 %{cpp}/sleigh_opt Ghidra/Features/Decompiler/os/%{platform}/sleigh
 javac --release 17 -d launcher $(find ../GhidraBuild/LaunchSupport/src/main/java -name '*.java')
 jar --create --file support/LaunchSupport.jar -C launcher .
-%{__python3} %{SOURCE2}
+%{python3} %{SOURCE2}
 
 %install
 cd %{release_dir}
