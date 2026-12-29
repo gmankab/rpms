@@ -1,0 +1,16 @@
+Python 3.15 rejects capturing groups in re.Scanner. The parser already
+matches each token a second time with its original pattern to obtain the
+named fields. Use non-capturing groups for the scanner.
+
+--- a/dissect/cstruct/parser.py
++++ b/dissect/cstruct/parser.py
+@@ -67,3 +67,3 @@
+         TOK.add(
+-            r"(?P<enumtype>enum|flag)\s+(?P<name>[^\s:{]+)?\s*(:\s"
++            r"(?P<enumtype>enum|flag)\s+(?P<name>[^\s:{]+)?\s*(?::\s"
+             r"*(?P<type>[^{]+?)\s*)?\{(?P<values>[^}]+)\}\s*(?=;)",
+@@ -677 +677,3 @@
+-            self.tokens.append((regex, lambda s, t: Token(name, t, s.match)))
++            # Only the second pass needs the named captures.
++            scanner_regex = re.sub(r"\(\?P<\w+>", "(?:", regex)
++            self.tokens.append((scanner_regex, lambda s, t: Token(name, t, s.match)))
