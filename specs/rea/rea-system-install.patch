@@ -7,7 +7,13 @@ registration as informational in a general audit. Requested clients and
 broken registrations retain the normal failure checks.
 
 Apply the same changes to the published modules and their runtime bundles.
+Default to the packaged Unblob executable while respecting explicit paths.
 
+--- a/package/scripts/rea.mjs
++++ b/package/scripts/rea.mjs
+@@ -33 +33,2 @@
++process.env.REA_UNBLOB_COMMAND ??= "/usr/bin/unblob";
+ prepareCliProcessEnvironment(
 --- a/package/dist/application/SetupSkill.js
 +++ b/package/dist/application/SetupSkill.js
 @@ -272 +272,7 @@

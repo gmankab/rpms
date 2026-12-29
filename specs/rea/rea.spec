@@ -1,10 +1,12 @@
 %global node_min 26.12.1
+# The firmware report parser accepts only the 26.6 release series.
+%global unblob_req (unblob >= 26.6.4 with unblob < 26.7)
 %global runtime %{nodejs_sitelib}/rea
 %global appdir %{runtime}/cli
 
 Name:           rea
 Version:        7.2.0
-Release:        %autorelease -b 2
+Release:        %autorelease -b 3
 Summary:        Command-line interface and MCP server for reverse engineering
 License:        MIT
 URL:            https://github.com/morluto/rea
@@ -21,17 +23,20 @@ BuildRequires:  jq
 BuildRequires:  nodejs26-devel >= 1:%{node_min}
 BuildRequires:  procps-ng
 BuildRequires:  rea-nodejs-deps = %{version}
+BuildRequires:  %{unblob_req}
 Requires:       nodejs26 >= 1:%{node_min}
 Requires:       procps-ng
 Requires:       rea-nodejs-deps = %{version}
 Requires:       ghidra-headless >= 12.2
+Requires:       %{unblob_req}
+Requires:       util-linux
 # Generated runtime helpers listed in licenses/npm-runtime-notices.txt.
 Provides:       bundled(nodejs-rolldown) = 1.4.0
 
 %description
 REA provides a command-line interface and a Model Context Protocol server
-for inspecting software artifacts. It uses Ghidra for analysis and can
-also use separately installed tools such as Binwalk and Unblob.
+for inspecting software artifacts. It uses Ghidra for analysis and Unblob
+for extraction. It can also use a separately installed copy of Binwalk.
 
 %prep
 %setup -q -T -c
@@ -71,6 +76,11 @@ export HOME=$PWD/test-home
 export XDG_CONFIG_HOME=$HOME/.config
 mkdir "$HOME"
 test "$(./rea --version)" = '%{version}'
+node-26 --input-type=module -e '
+    import { admitFirmwareVersion } from "./package/dist/firmware/FirmwareVersion.js";
+    const result = admitFirmwareVersion("unblob", process.argv[1]);
+    if (!["verified", "compatible"].includes(result.status)) throw Error(result.message);
+' "$(%{_bindir}/unblob --version)"
 # Read the staged shared skill without installing files into the build host.
 sed -i 's|"/usr/share/agents/skills"|"%{buildroot}%{_datadir}/agents/skills"|' \
     package/dist/cli-runtime/SetupSkill-*.js
