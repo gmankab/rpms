@@ -29,6 +29,8 @@ sed -i '1{/^#!/d;}' python/unblob/cli.py
 chmod -x python/unblob/cli.py
 # Declare the native submodules in the empty Python type stub.
 echo 'from . import math_tools as math_tools, sandbox as sandbox' > python/unblob/_rust/__init__.pyi
+# The buildroot only provides the versioned Python interpreter.
+sed -i 's|"python"|"%{python3}"|' tests/extractors/test_command.py
 # SELinux may label the file independently of the attribute under test.
 sed -i 's|assert os.listxattr(sandbox.root / "file") == \[\]|assert "user.test" not in os.listxattr(sandbox.root / "file")|' tests/test_file_utils.py
 # Resolve crates offline from Fedora. Only benchmarks depend on Criterion.
