@@ -1,0 +1,62 @@
+Backport https://github.com/onekey-sec/unblob/commit/4e5104a66e95995a05a1c568d10e28f9b15a867b
+to 26.6.4. Omit the Nix and uv lockfile changes and keep the UBI Reader minimum.
+
+diff --git a/pyproject.toml b/pyproject.toml
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -22,12 +22,12 @@ dependencies = [
+   "pymdown-extensions>=10.15",
+   "pyperscan>=0.3.0",
+   "python-magic>=0.4.27",
+-  "pyzstd>0.16.2",
+   "rarfile>=4.1",
+   "rich>=13.3.5",
+   "structlog>=24.1.0",
+   "treelib>=1.7.0",
+   "ubi-reader>=0.8.9",
++  "zstandard>=0.25.0",
+ ]
+ description = "Extract files from any kind of container formats"
+ license = { text = "MIT" }
+diff --git a/python/unblob/handlers/compression/uzip.py b/python/unblob/handlers/compression/uzip.py
+--- a/python/unblob/handlers/compression/uzip.py
++++ b/python/unblob/handlers/compression/uzip.py
+@@ -4,7 +4,7 @@
+ from collections.abc import Callable
+ from pathlib import Path
+
+-import pyzstd
++import zstandard
+
+ from unblob.file_utils import (
+     Endian,
+@@ -68,7 +68,7 @@ def flush(self) -> bytes:
+
+
+ class ZSTDDecompressor(Decompressor):
+-    DECOMPRESSOR = pyzstd.EndlessZstdDecompressor
++    DECOMPRESSOR = zstandard.ZstdDecompressor
+
+
+ DECOMPRESS_METHOD: dict[bytes, type[Decompressor]] = {
+diff --git a/python/unblob/handlers/filesystem/btrfs_stream.py b/python/unblob/handlers/filesystem/btrfs_stream.py
+--- a/python/unblob/handlers/filesystem/btrfs_stream.py
++++ b/python/unblob/handlers/filesystem/btrfs_stream.py
+@@ -3,7 +3,7 @@
+ import zlib
+ from pathlib import Path
+
+-import pyzstd
++import zstandard
+ from lzallright import LZOCompressor
+
+ from unblob.file_utils import (
+@@ -536,7 +536,7 @@ def replay_encoded_write(self, fs: FileSystem, cmd_header) -> None:
+             case CompressionType.ZLIB:
+                 decoded = zlib.decompressobj().decompress(data)
+             case CompressionType.ZSTD:
+-                decoded = pyzstd.ZstdDecompressor().decompress(data)
++                decoded = zstandard.ZstdDecompressor().decompress(data)
+             case _:
+                 raise InvalidInputFormat
+         with fs.open(path, "rb+") as f:
