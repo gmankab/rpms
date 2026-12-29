@@ -73,3 +73,15 @@ The runtime spec drops upstream platform binaries. EVMole and the native
 XZ decoder for Debian packages are unavailable. Install Binwalk separately
 when needed. Check REA's firmware version requirements before updating Unblob.
 The separate `python-lzfse` package is only needed by newer Unblob releases.
+
+## Ghidra build
+
+`build-ghidra.py` runs `javac`, puts the compiled classes back into their
+modules and checks for missing or unassigned classes. The spec declares
+`python3-devel` and invokes the helper with `%{python3} %{SOURCE2}`, following
+[Fedora's Python guidelines](https://docs.fedoraproject.org/en-US/packaging-guidelines/Python/#_mandatory_macros).
+
+The COPR package still uses third-party JARs from Ghidra's release archive.
+These would need to be replaced with dependencies built from source to meet
+[Fedora's Java guidelines](https://docs.fedoraproject.org/en-US/packaging-guidelines/Java/#_pre_built_dependencies).
+Run `rpm -q --provides ghidra-headless | grep '^bundled('` to list them.
