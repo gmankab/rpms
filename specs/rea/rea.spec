@@ -19,8 +19,10 @@ BuildRequires:  ghidra-headless >= 12.2
 BuildRequires:  help2man
 BuildRequires:  jq
 BuildRequires:  nodejs26-devel >= 1:%{node_min}
+BuildRequires:  procps-ng
 BuildRequires:  rea-nodejs-deps = %{version}
 Requires:       nodejs26 >= 1:%{node_min}
+Requires:       procps-ng
 Requires:       rea-nodejs-deps = %{version}
 Requires:       ghidra-headless >= 12.2
 # Generated runtime helpers listed in licenses/npm-runtime-notices.txt.
@@ -72,7 +74,10 @@ test "$(./rea --version)" = '%{version}'
 # Read the staged shared skill without installing files into the build host.
 sed -i 's|"/usr/share/agents/skills"|"%{buildroot}%{_datadir}/agents/skills"|' \
     package/dist/cli-runtime/SetupSkill-*.js
-./rea doctor --json > doctor.json
+./rea doctor --json > doctor.json || {
+    jq '.message // [.checks[] | select(.ok == false)]' doctor.json
+    exit 1
+}
 jq -e '.healthy and .environment_healthy and .identity.skill.state == "aligned"
     and any(.providerInspections[]; .id == "ghidra" and .available)' doctor.json
 mkdir -p "$HOME/.codex"
