@@ -1,0 +1,22 @@
+Drop inherited supplementary groups when the child requests a new identity.
+Leave the normal case with no explicit uid and gid unchanged.
+
+--- a/src/unix/pty.cc
++++ b/src/unix/pty.cc
+@@ -21,6 +21,7 @@
+ #include <napi.h>
+ #include <assert.h>
+ #include <errno.h>
++#include <grp.h>
+ #include <string.h>
+ #include <stdlib.h>
+ #include <unistd.h>
+@@ -422,4 +423,8 @@
+       if (uid != -1 && gid != -1) {
++        if (setgroups(0, nullptr) == -1) {
++          perror("setgroups(2) failed.");
++          _exit(1);
++        }
+         if (setgid(gid) == -1) {
+           perror("setgid(2) failed.");
+           _exit(1);
