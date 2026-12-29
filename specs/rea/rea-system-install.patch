@@ -1,0 +1,63 @@
+Look for the system skill alongside user-installed skills in the default
+read-only inspection. Keep setup and client-specific lookups in user paths.
+Use the upstream comparison for the manifest and every managed reference.
+
+A toolbox shares the host's home. Report detected clients with no REA
+registration as informational in a general audit. Requested clients and
+broken registrations retain the normal failure checks.
+
+Apply the same changes to the published modules and their runtime bundles.
+
+--- a/package/dist/application/SetupSkill.js
++++ b/package/dist/application/SetupSkill.js
+@@ -272 +272,7 @@
+-    const destinations = selection.destinations;
++    const destinations = [...selection.destinations];
++    if (clientIds === undefined && platform === "linux") {
++        destinations.push({
++            client: "shared",
++            path: appendCallerPath("/usr/share/agents/skills", PRODUCT_IDENTITY.skillName, platform)
++        });
++    }
+--- a/package/dist/cli-runtime/SetupSkill-Bev-B7ly.js
++++ b/package/dist/cli-runtime/SetupSkill-Bev-B7ly.js
+@@ -494 +494,7 @@
+-			const destinations = selection.destinations;
++			const destinations = [...selection.destinations];
++			if (clientIds === undefined && platform === "linux") {
++				destinations.push({
++					client: "shared",
++					path: appendCallerPath("/usr/share/agents/skills", PRODUCT_IDENTITY.skillName, platform)
++				});
++			}
+--- a/package/dist/mcp/createServer-CEVdzjRf.js
++++ b/package/dist/mcp/createServer-CEVdzjRf.js
+@@ -247912 +247912,7 @@
+-			const destinations = selection.destinations;
++			const destinations = [...selection.destinations];
++			if (clientIds === undefined && platform === "linux") {
++				destinations.push({
++					client: "shared",
++					path: appendCallerPath("/usr/share/agents/skills", PRODUCT_IDENTITY.skillName, platform)
++				});
++			}
+--- a/package/dist/application/Doctor.js
++++ b/package/dist/application/Doctor.js
+@@ -89 +89,3 @@
+-        informational_checks: scope.mode === "audit-wide" ? [] : scoped.informationalChecks,
++        informational_checks: scope.mode === "audit-wide"
++            ? identity.registrations.filter((r) => r.state === "missing").map(clientRegistrationCheck)
++            : scoped.informationalChecks,
+@@ -337 +339 @@
+-                .filter((registration) => registration.state !== "aligned" && registration.state !== "manual")
++                .filter((registration) => registration.state !== "aligned" && registration.state !== "manual" && (scope.mode !== "audit-wide" || registration.state !== "missing"))
+--- a/package/dist/cli-runtime/Doctor-CO9iKSx4.js
++++ b/package/dist/cli-runtime/Doctor-CO9iKSx4.js
+@@ -806 +806,3 @@
+-				informational_checks: scope.mode === "audit-wide" ? [] : scoped.informationalChecks,
++				informational_checks: scope.mode === "audit-wide"
++					? identity.registrations.filter((r) => r.state === "missing").map(clientRegistrationCheck)
++					: scoped.informationalChecks,
+@@ -976 +978 @@
+-				checks: [...skillAligned ? [] : [skillIdentityCheck(installedSkillIdentity, defaultCatalogIdentity.counts.mcp_tools)], ...registrations.filter((registration) => registration.state !== "aligned" && registration.state !== "manual").map(clientRegistrationCheck)],
++				checks: [...skillAligned ? [] : [skillIdentityCheck(installedSkillIdentity, defaultCatalogIdentity.counts.mcp_tools)], ...registrations.filter((registration) => registration.state !== "aligned" && registration.state !== "manual" && (scope.mode !== "audit-wide" || registration.state !== "missing")).map(clientRegistrationCheck)],

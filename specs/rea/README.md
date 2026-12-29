@@ -6,11 +6,22 @@ in a Fedora toolbox.
 ```sh
 toolbox run sudo dnf copr enable gmanka/rea
 toolbox run sudo dnf install rea
-toolbox run /usr/bin/rea --version
+toolbox run rea doctor
 ```
 
 The RPM installs both `rea` and `rea-agents`. An existing npm installation
 under `/usr/local/bin` can take precedence over the RPM on `PATH`.
+
+The install includes Ghidra 12.2, its JDK and a shared copy of the REA
+skill in `/usr/share/agents/skills/reverse-engineer-anything`. REA discovers
+Ghidra through `ghidraRun` on `PATH`. No environment variables or per-user
+setup are needed for `rea doctor`.
+
+Toolbx shares your home directory. The RPM leaves client settings alone.
+The default check reports detected clients without REA registrations under
+`informational_checks`. Use `rea doctor --client codex` to require that
+registration. Invalid registrations, stale skill copies and unavailable
+configured providers still fail the check.
 
 ## Rebuilding
 
@@ -20,7 +31,7 @@ Push changes first. For a full rebuild, run the following in order.
 Each command waits for its build to finish.
 
 ```sh
-for package in nodejs-node-addon-api nodejs-lydell-node-pty \
+for package in ghidra-headless nodejs-node-addon-api nodejs-lydell-node-pty \
     nodejs-openpgp nodejs-playwright-core nodejs-zip-js rea-nodejs-deps rea
 do
     toolbox run copr-cli build-package gmanka/rea --name "$package" --enable-net off || break
@@ -33,6 +44,7 @@ repository in the build environment and resolves the versioned
 
 | Package | Purpose |
 | --- | --- |
+| `ghidra-headless` | Rebuilds Ghidra's Java modules, launcher, native decompiler and processor definitions for Linux. |
 | `nodejs-node-addon-api` | Builds the `-devel` headers used to compile the terminal binding. |
 | `nodejs-lydell-node-pty` | Builds the native terminal binding from C++ for each architecture. |
 | `nodejs-openpgp` | Supplies the lightweight OpenPGP implementation. |
@@ -44,5 +56,5 @@ repository in the build environment and resolves the versioned
 Keep `rea` and `rea-nodejs-deps` at the same upstream version. When updating,
 check the four library versions against the new `rea-agents` manifest.
 The runtime spec drops upstream platform binaries. EVMole and the native
-XZ decoder for Debian packages are unavailable. Install external tools
-such as Ghidra, Binwalk and Unblob separately when needed.
+XZ decoder for Debian packages are unavailable. Install Binwalk and Unblob
+separately when needed.
